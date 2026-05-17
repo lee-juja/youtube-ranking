@@ -1,0 +1,16 @@
+{
+  "name": "대한민국 유튜브 랭킹",
+  "short_name": "유튜브랭킹",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f6f7f9",
+  "theme_color": "#f24845",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f24845">
+    <title>대한민국 유튜브 랭킹</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="topbar" aria-label="앱 헤더">
+        <div>
+          <p class="eyebrow">Korea YouTube Pulse</p>
+          <h1>대한민국 유튜브 랭킹</h1>
+        </div>
+        <div class="status-panel" aria-live="polite">
+          <span id="sourceBadge" class="badge warning">API 키 필요</span>
+        </div>
+      </section>
+
+      <section class="controls" aria-label="랭킹 제어">
+        <label class="api-key-field">
+          <span>방문자 개인 YouTube API Key</span>
+          <input id="apiKeyInput" type="password" autocomplete="off" placeholder="각자 발급한 AIza... 키 입력">
+        </label>
+        <button id="saveKeyButton" class="primary-button" type="button">저장</button>
+        <label class="select-field">
+          <span>순위 모드</span>
+          <select id="modeSelect">
+            <option value="popular">인기 순위</option>
+            <option value="fresh">최신 급상승 순위</option>
+            <option value="live">라이브 순위</option>
+          </select>
+        </label>
+      </section>
+
+      <section class="notice" aria-label="공개 사용 안내">
+        이 앱은 공개 배포용으로 개인 키를 파일에 저장하지 않습니다. 방문자가 자기 YouTube Data API v3 키를 넣으면 그 브라우저에만 저장됩니다.
+      </section>
+
+      <section id="apiMessage" class="api-message" aria-live="polite" hidden></section>
+
+      <details class="api-guide" aria-label="YouTube Data API 키 발급 방법">
+        <summary class="guide-summary">
+          <div>
+            <p class="eyebrow">For Visitors</p>
+            <h2>YouTube Data API v3 키 발급 방법</h2>
+          </div>
+          <span class="summary-icon" aria-hidden="true">⌄</span>
+        </summary>
+        <div class="guide-content">
+          <div class="guide-actions">
+            <a class="guide-link" href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noreferrer">API 사용 설정</a>
+            <a class="guide-link" href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noreferrer">API 키 만들기</a>
+          </div>
+        </div>
+        <ol class="guide-steps">
+          <li>Google Cloud Console에 로그인하고 프로젝트를 선택합니다. 프로젝트가 없으면 새 프로젝트를 만듭니다.</li>
+          <li><a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noreferrer">YouTube Data API v3</a> 페이지에서 <strong>사용 설정</strong>을 누릅니다.</li>
+          <li><a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noreferrer">사용자 인증 정보</a> 페이지로 이동합니다.</li>
+          <li><strong>+ 사용자 인증 정보 만들기</strong>를 누르고 <strong>API 키</strong>를 선택합니다.</li>
+          <li><strong>AIza...</strong>로 시작하는 키를 복사해서 이 앱 상단 입력칸에 붙여넣고 <strong>저장</strong>을 누릅니다.</li>
+          <li>키 설정에서 <strong>API 제한사항</strong>은 <strong>YouTube Data API v3</strong>만 선택합니다.</li>
+          <li>공개 사이트에서 쓸 때는 <strong>애플리케이션 제한사항</strong>을 <strong>HTTP 리퍼러</strong>로 설정하고, 이 앱을 올린 사이트 주소만 허용합니다.</li>
+        </ol>
+        <p class="guide-note">
+          YouTube Analytics API가 아니라 YouTube Data API v3가 필요합니다. 키는 비밀번호처럼 다루고, 다른 사람에게 채팅으로 보내지 마세요.
+        </p>
+        </div>
+      </details>
+
+      <details class="category-strip" aria-label="카테고리" open>
+        <summary class="category-head">
+          <strong>카테고리</strong>
+          <span><span id="categoryTotal">0개 카테고리</span><span class="summary-icon" aria-hidden="true">⌄</span></span>
+        </summary>
+        <div id="categoryList" class="category-list"></div>
+      </details>
+
+      <section class="insight-row" aria-label="요약">
+        <article class="metric">
+          <span>현재 카테고리</span>
+          <strong id="currentCategory">전체 급상승</strong>
+        </article>
+        <article class="metric">
+          <span>랭킹 기준</span>
+          <strong id="rankingMode">인기순</strong>
+        </article>
+      </section>
+
+      <section class="ranking-layout">
+        <section class="leader" aria-label="1위 콘텐츠">
+          <div id="heroSlot" class="hero-slot"></div>
+        </section>
+        <section class="ranking-list" aria-label="랭킹 목록">
+          <div class="list-head">
+            <h2>실시간 TOP 100</h2>
+            <span id="resultSummary">0개</span>
+          </div>
+          <div id="rankingList" class="items"></div>
+        </section>
+      </section>
+    </main>
+
+    <template id="categoryTemplate">
+      <button class="category-pill" type="button"></button>
+    </template>
+
+    <template id="itemTemplate">
+      <article class="rank-card">
+        <a class="thumb-link" target="_blank" rel="noreferrer">
+          <img class="thumb" alt="">
+          <span class="rank-number"></span>
+        </a>
+        <div class="rank-info">
+          <a class="title" target="_blank" rel="noreferrer"></a>
+          <p class="channel"></p>
+          <div class="stats"></div>
+        </div>
+        <div class="score"></div>
+      </article>
+    </template>
+
+    <script src="config.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
